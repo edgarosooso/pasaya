@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+    <script>
+        const user = JSON.parse(localStorage.getItem('pasaya_user'));
+        if (!user || user.rol !== 'admin') {
+            window.location.href = '../login.html'; // Redirigir si no es admin
+        }
+    </script>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PasaYa - Admin Dashboard</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1A237E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .bg-pasaya { background-color: #1A237E; }
+        .text-pasaya { color: #1A237E; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+
+    <div class="flex h-screen overflow-hidden">
+        <!-- BARRA LATERAL (SIDEBAR) -->
+        <aside class="w-64 bg-pasaya text-white hidden md:flex flex-col">
+            <div class="p-6 flex items-center gap-3">
+                <div class="bg-white p-1 rounded-lg">
+                    <img src="../logo_pasaya.png" alt="Logo" class="h-8" onerror="this.src='https://via.placeholder.com/32?text=PY'">
+                </div>
+                <span class="font-bold text-xl tracking-tight">PasaYa</span>
+            </div>
+
+            <nav class="flex-1 px-4 py-4 space-y-2">
+                <a href="#" class="flex items-center gap-3 p-3 rounded-lg bg-white/10 font-medium">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i> Dashboard
+                </a>
+                <a href="#" class="flex items-center gap-3 p-3 rounded-lg hover:bg-white/5 transition">
+                    <i data-lucide="users" class="w-5 h-5"></i> Inquilinos
+                </a>
+                <a href="#" class="flex items-center gap-3 p-3 rounded-lg hover:bg-white/5 transition">
+                    <i data-lucide="file-bar-chart" class="w-5 h-5"></i> Reportes
+                </a>
+                <a href="#" class="flex items-center gap-3 p-3 rounded-lg hover:bg-white/5 transition">
+                    <i data-lucide="settings" class="w-5 h-5"></i> Configuración
+                </a>
+            </nav>
+
+            <div class="p-4 border-t border-white/10">
+                <button onclick="cerrarSesion()" class="flex items-center gap-3 p-3 w-full hover:bg-red-500/20 rounded-lg text-red-300 transition">
+                    <i data-lucide="log-out" class="w-5 h-5"></i> Cerrar Sesión
+                </button>
+            </div>
+        </aside>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="flex-1 flex flex-col overflow-y-auto">
+            <!-- CABECERA (HEADER) -->
+            <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-8 sticky top-0 z-10">
+                <div class="flex items-center gap-4">
+                    <button class="md:hidden p-2 text-slate-600"><i data-lucide="menu"></i></button>
+                    <h2 class="font-semibold text-lg text-slate-700">Gestión de Inquilinos</h2>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <button class="relative p-2 text-slate-400 hover:text-pasaya transition">
+                        <i data-lucide="bell" class="w-6 h-6"></i>
+                        <span class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+                    </button>
+                    <div class="flex items-center gap-3 pl-4 border-l border-slate-200">
+                        <div class="text-right hidden sm:block">
+                            <p class="text-sm font-bold">Admin PasaYa</p>
+                            <p class="text-xs text-slate-500">Administrador de Unidad</p>
+                        </div>
+                        <img src="https://ui-avatars.com/api/?name=Admin+PasaYa&background=1A237E&color=fff" class="w-10 h-10 rounded-full border border-slate-200">
+                    </div>
+                </div>
+            </header>
+
+            <!-- SECCIÓN TABLA -->
+            <div class="p-8">
+                <div class="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center mb-8">
+                    <div class="relative w-full md:w-96">
+                        <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+                        <input type="text" id="searchInput" placeholder="Buscar por nombre o apartamento..."
+                            class="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white">
+                    </div>
+
+                    <div class="flex gap-3 w-full md:w-auto">
+                        <button onclick="enviarMasivo()" class="flex-1 md:flex-none flex items-center justify-center gap-2 bg-slate-800 text-white px-5 py-2.5 rounded-xl hover:bg-slate-700 transition font-medium text-sm">
+                            <i data-lucide="send" class="w-4 h-4"></i> Envío Masivo
+                        </button>
+                        <button onclick="toggleModal(true)" class="flex-1 md:flex-none flex items-center justify-center gap-2 bg-indigo-600 text-white px-5 py-2.5 rounded-xl hover:bg-indigo-700 transition font-medium text-sm shadow-lg shadow-indigo-200">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Agregar Inquilino
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200">
+                                    <th class="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider"><input type="checkbox" id="selectAll"></th>
+                                    <th class="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Inquilino</th>
+                                    <th class="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Ubicación</th>
+                                    <th class="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Teléfono</th>
+                                    <th class="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Estado</th>
+                                    <th class="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tenantTableBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL AGREGAR INQUILINO -->
+    <div id="tenantModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+                <h3 class="text-xl font-bold text-slate-800">Nuevo Inquilino</h3>
+                <button onclick="toggleModal(false)" class="text-slate-400 hover:text-slate-600"><i data-lucide="x"></i></button>
+            </div>
+            <form id="addTenantForm" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Nombre Completo</label>
+                    <input type="text" id="mName" required class="w-full p-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Bloque/Torre</label>
+                        <input type="text" id="mBlock" required class="w-full p-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Apartamento</label>
+                        <input type="text" id="mApto" required class="w-full p-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Teléfono (WhatsApp)</label>
+                    <input type="tel" id="mPhone" required placeholder="3001234567" class="w-full p-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+                <div class="pt-4 flex gap-3">
+                    <button type="button" onclick="toggleModal(false)" class="flex-1 py-2.5 border border-slate-200 rounded-lg font-medium text-slate-600 hover:bg-slate-50 transition">Cancelar</button>
+                    <button type="submit" class="flex-1 py-2.5 bg-indigo-600 text-white rounded-lg font-bold hover:bg-indigo-700 transition">Guardar Inquilino</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="admin_logic.js"></script>
+    <script>
+        lucide.createIcons();
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js');
+        }
+        function cerrarSesion() {
+            localStorage.removeItem('pasaya_user');
+            window.location.href = '../login.html';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PasaYa - Registro de Domicilio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        :root {
+            --primary-blue: #1A237E;
+            --primary-light: #303F9F;
+            --accent-green: #00C853;
+            --plate-yellow: #FFD600;
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --card-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-gradient);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            background: white;
+            width: 90%;
+            max-width: 450px;
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: var(--card-shadow);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo-img {
+            height: 80px;
+            margin-bottom: 10px;
+        }
+
+        #form-registro h2 {
+            font-size: 22px;
+            color: var(--primary-blue);
+            margin-bottom: 8px;
+        }
+
+        #form-registro p {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            text-align: left;
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--primary-blue);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 2px solid #EEE;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        #photo-preview {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            border: 4px solid var(--primary-blue);
+            margin: 0 auto 15px;
+            overflow: hidden;
+            background: #f0f0f0;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        #photo-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        #photo-preview span {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--primary-blue);
+            text-align: center;
+        }
+
+        #camera-container {
+            display: none;
+            width: 100%;
+            border-radius: 15px;
+            overflow: hidden;
+            background: #000;
+            aspect-ratio: 4/3;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        #video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .btn-snap {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 8px 20px;
+            background: white;
+            border-radius: 20px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button.main-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .ticket-card {
+            background: #F8F9FF;
+            border-radius: 20px;
+            padding: 60px 20px 20px 20px;
+            border: 1px solid #E0E0E0;
+            margin-top: 60px;
+            text-align: left;
+            position: relative;
+        }
+
+        .visitor-photo-large {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            border: 4px solid white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            position: absolute;
+            top: -55px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #eee;
+            object-fit: cover;
+            z-index: 5;
+        }
+
+        .plate-badge {
+            background: var(--plate-yellow);
+            color: black;
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 6px;
+            border: 2px solid black;
+            display: inline-block;
+            font-size: 18px;
+            font-family: monospace;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            border-bottom: 1px dashed #DDD;
+            padding-bottom: 5px;
+        }
+
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <div id="loading" class="loading-overlay" style="display:none;">
+        <div class="spinner"></div>
+        <p style="margin-top: 15px; font-weight: 600;">Procesando...</p>
+    </div>
+
+    <div class="header">
+        <!-- Ruta relativa para asegurar carga del logo -->
+        <img src="logo pasaya.svg" alt="PasaYa" class="logo-img">
+    </div>
+
+    <div id="form-registro" style="display:none;">
+        <h2>Registro de Domicilio</h2>
+        <p>Tómate una foto y confirma tus datos.</p>
+        <form id="registroForm">
+            <div id="photo-preview">
+                <span id="placeholder-text">TOCAR PARA ABRIR CÁMARA</span>
+                <img id="captured-image" style="display:none">
+            </div>
+            <div id="camera-container">
+                <video id="video" autoplay playsinline></video>
+                <button type="button" id="snap" class="btn-snap">CAPTURAR FOTO</button>
+            </div>
+            <div class="form-group">
+                <label>Nombre del Repartidor / Empresa</label>
+                <input type="text" id="nombre" required placeholder="Ej: Rappi / Juan Pérez">
+            </div>
+            <div class="form-group">
+                <label>Identificación del Vehículo</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="placa" style="text-transform: uppercase; flex: 1;" placeholder="Placa">
+                    <button type="button" id="btnApie"
+                            style="background: var(--primary-light); color: white; border: none; border-radius: 12px; padding: 0 15px; font-size: 12px; font-weight: bold; cursor: pointer;">A
+                        PIE</button>
+                </div>
+            </div>
+            <button type="submit" class="main-btn">AUTORIZAR INGRESO</button>
+        </form>
+    </div>
+
+    <div id="vista-ticket-fijo" style="display:none;">
+        <h2 style="color: var(--accent-green);">¡Ingreso Autorizado!</h2>
+        <div class="ticket-card">
+            <img id="fijo-foto" class="visitor-photo-large" src="">
+            <div class="info-row"><span style="font-size:11px; color:#888;">DOMICILIO</span><span id="fijo-nombre"
+                                                                                                  style="font-weight:600;">---</span></div>
+            <div class="info-row"><span style="font-size:11px; color:#888;">DOCUMENTO</span><span
+                    style="font-weight:600;">ACCESO APP</span></div>
+            <div class="info-row" style="border:none;"><span style="font-size:11px; color:#888;">VEHÍCULO</span>
+                <div id="fijo-placa" class="plate-badge">---</div>
+            </div>
+            <div style="margin-top:15px; border-top:2px solid #EEE; padding-top:10px;">
+                <span style="font-size:10px; color:var(--primary-blue); font-weight:700;">DESTINO:</span>
+                <div id="fijo-destino" style="font-weight:700; font-size:16px;">---</div>
+            </div>
+        </div>
+        <div id="qrcode"
+             style="margin: 20px 0; display: inline-block; background: white; padding: 10px; border-radius: 10px;">
+        </div>
+        <p style="font-size: 12px; color: #666;">Presente este QR en la portería.</p>
+    </div>
+</div>
+
+<canvas id="canvas" style="display:none;"></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const idTicket = urlParams.get('id_ticket');
+    let stream = null;
+
+    // Ajuste de ruta base para la API
+    //local const API_BASE_URL = '../api/test-ticket';
+
+    // Definición de las bases
+const API_BASE_URL = '/lotoexpress/api/test-ticket';
+const API_REGISTRO = '/lotoexpress/api/completar-registro-visitante';
+    
+
+    $('#photo-preview').click(async () => {
+        $('#photo-preview').hide();
+        $('#camera-container').show();
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+            document.getElementById('video').srcObject = stream;
+        } catch (err) {
+            alert("Cámara no disponible.");
+            $('#camera-container').hide(); $('#photo-preview').show();
+        }
+    });
+
+    $('#snap').click(() => {
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+        $('#captured-image').attr('src', dataUrl).show();
+        $('#placeholder-text').hide(); $('#camera-container').hide(); $('#photo-preview').show();
+        if (stream) stream.getTracks().forEach(track => track.stop());
+    });
+
+    $('#btnApie').click(() => { $('#placa').val('A PIE'); });
+
+    async function init() {
+        if (!idTicket) {
+            alert("Falta el ID del ticket en la URL");
+            return;
+        }
+        $('#loading').show();
+        try {
+            // Se usa ruta relativa para evitar problemas de dominio/puerto
+            const res = await fetch(`${API_BASE_URL}/${idTicket}?t=${Date.now()}`);
+            if (!res.ok) throw new Error("Error en respuesta del servidor");
+
+            const result = await res.json();
+
+            if (result.success) {
+                const ticket = result.full_data;
+
+                if (ticket.foto_visitante && ticket.foto_visitante.length > 50) {
+                    activarModoLectura(ticket);
+                    return;
+                }
+
+                if (ticket.estado_acceso === 'VALIDADO' || ticket.estado_acceso === 'FINALIZADO') {
+                    mostrarTicketInvalido("Este ticket ya no es válido.");
+                    return;
+                }
+
+                $('#fijo-destino').text(ticket.destino_casa_apto || '---');
+                $('#form-registro').fadeIn();
+            } else {
+                mostrarTicketInvalido("Ticket no encontrado en el sistema.");
+            }
+        } catch (e) {
+            console.error("Error init:", e);
+            alert("No se pudo conectar con el servidor de DokaSoft.");
+        } finally {
+            $('#loading').hide(); // Siempre ocultamos el loader al terminar
+        }
+    }
+
+    $('#registroForm').submit(async (e) => {
+        e.preventDefault();
+        const foto = $('#captured-image').attr('src');
+        if (!foto) return alert("Por favor, captura tu foto.");
+
+        $('#loading').show();
+        const data = {
+            id_ticket: idTicket,
+            visitante_nombre: $('#nombre').val(),
+            visitante_placa: $('#placa').val().toUpperCase() || 'A PIE',
+            foto_visitante: foto
+        };
+
+        try {
+            // Ajustar esta ruta según tu endpoint POST para guardar tickets
+            const res = await fetch(`${API_REGISTRO}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            const result = await res.json();
+            if (result.success) {
+                activarModoLectura({
+                    visitante_nombre: data.visitante_nombre,
+                    placa_vehiculo: data.visitante_placa,
+                    foto_visitante: foto,
+                    destino_casa_apto: $('#fijo-destino').text()
+                });
+            } else {
+                alert("Error al registrar: " + (result.message || "Error desconocido"));
+            }
+        } catch (e) {
+            console.error(e);
+            alert("Error de conexión al guardar los datos.");
+        } finally {
+            $('#loading').hide();
+        }
+    });
+
+    function detectarVehiculo(placa) {
+        if (!placa || typeof placa !== 'string') return "INGRESO";
+        const p = placa.toUpperCase().trim();
+        if (p.includes('PIE') || p === '' || p === 'N/A') return "INGRESO PEATONAL";
+        const regexMoto = /^[A-Z]{3}[0-9]{2}[A-Z]{1}$/;
+        if (regexMoto.test(p)) return "VEHÍCULO MOTO";
+        return "VEHÍCULO CARRO";
+    }
+
+    function activarModoLectura(t) {
+        $('#form-registro').hide();
+        $('#vista-ticket-fijo').fadeIn();
+
+        const nombre = t.visitante_nombre || t.nombre_visitante || 'REPARTIDOR';
+        $('#fijo-nombre').text(nombre);
+
+        const vehiculoRaw = t.placa_vehiculo || t.visitante_placa || 'A PIE';
+        const vehiculo = String(vehiculoRaw).toUpperCase().trim();
+        $('#fijo-placa').text(vehiculo);
+
+        const tipoVehiculo = detectarVehiculo(vehiculo);
+        $('.info-row:contains("VEHÍCULO") span:first-child').text(tipoVehiculo);
+
+        if (tipoVehiculo === "INGRESO PEATONAL") {
+            $('#fijo-placa').css({ 'background': '#eee', 'border-color': '#bbb', 'color': '#666' });
+        }
+
+        const destino = t.destino_casa_apto || '---';
+        $('#fijo-destino').text(destino);
+
+        if (t.foto_visitante) {
+            const src = t.foto_visitante.startsWith('data:') ? t.foto_visitante : "data:image/jpeg;base64," + t.foto_visitante;
+            $('#fijo-foto').attr('src', src);
+        }
+
+        $('#qrcode').empty();
+        new QRCode(document.getElementById("qrcode"), { text: vehiculo, width: 140, height: 140 });
+    }
+
+    function mostrarTicketInvalido(m) {
+        $('.container').html(`<div style="padding:40px;"><h2>🚫</h2><h3>${m}</h3><p>Solicita un nuevo link.</p></div>`);
+    }
+
+    $(document).ready(init);
+</script>
+</body>
+
+</html>

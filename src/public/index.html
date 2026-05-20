@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PasaYa - Registro</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1A237E">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="app-bar">
+        <span class="material-icons-outlined menu-icon">menu</span>
+        <div class="logo-container">
+            <img src="logo_pasaya.png" alt="PasaYa" class="logo">
+        </div>
+    </header>
+    <main class="content">
+        <h1 class="page-title">Nueva Invitación</h1>
+        <p class="page-subtitle">Selecciona un favorito o ingresa los datos</p>
+        <section class="favoritos-section">
+            <h2 class="section-title">FAVORITOS</h2>
+            <div class="favoritos-list" id="favoritosList">
+                <div class="fav-item"><div class="avatar blue">L</div><span>Laura</span></div>
+                <div class="fav-item"><div class="avatar blue">E</div><span>Edgar</span></div>
+            </div>
+        </section>
+        <section class="form-section">
+            <h2 class="section-title">UBICACIÓN</h2>
+            <div class="input-group">
+                <label>Unidad</label>
+                <span class="material-icons-outlined prefix-icon">business</span>
+                <input type="text" id="unidad" placeholder="Ej: Bosques">
+            </div>
+            <div class="row">
+                <div class="input-group">
+                    <label>Bloque</label>
+                    <input type="text" id="bloque" placeholder="T1">
+                </div>
+                <div class="input-group">
+                    <label>Apto</label>
+                    <input type="text" id="apto" placeholder="101">
+                </div>
+            </div>
+        </section>
+        <section class="form-section">
+            <h2 class="section-title">DATOS INVITADO</h2>
+            <div class="input-group">
+                <label>Nombre</label>
+                <span class="material-icons-outlined prefix-icon">person</span>
+                <input type="text" id="nombre">
+            </div>
+            <div class="input-group">
+                <label>Celular</label>
+                <span class="material-icons-outlined prefix-icon">phone_android</span>
+                <input type="tel" id="celular">
+                <span class="material-icons-outlined suffix-icon" id="btnContacts">contact_phone</span>
+            </div>
+        </section>
+        <button class="btn-primary" id="btnGenerar">GENERAR LINK DE REGISTRO</button>
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>

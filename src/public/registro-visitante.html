@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PasaYa - Registro de Visitante</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #1A237E;
+            --accent-green: #00E676;
+            --bg-light-green: #E8F5E9;
+            --plate-yellow: #FFD600;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-light-green);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: white;
+            width: 90%;
+            max-width: 450px;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            position: relative;
+        }
+
+        .logo-img { width: 200px; height: 60px; object-fit: contain; margin-bottom: 15px; }
+        h2 { color: #333; margin-bottom: 5px; }
+        p { color: #666; margin-bottom: 25px; font-size: 14px; }
+        .form-group { text-align: left; margin-bottom: 18px; }
+        label { display: block; font-size: 12px; font-weight: bold; color: var(--primary-blue); margin-bottom: 8px; opacity: 0.7; }
+        input { width: 100%; padding: 12px 15px; border-radius: 12px; border: 1px solid #DDD; box-sizing: border-box; font-size: 16px; outline: none; }
+        input:focus { border-color: var(--primary-blue); }
+
+        /* ESTILOS CÁMARA CIRCULAR */
+        #camera-container { width: 140px; height: 140px; margin: 0 auto 20px; border-radius: 50%; overflow: hidden; background: #000; position: relative; display: none; border: 4px solid var(--primary-blue); }
+        #video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+        .photo-preview { width: 140px; height: 140px; background: #f8f9fa; border: 4px solid var(--primary-blue); border-radius: 50%; display: flex; flex-direction: column; justify-content: center; align-items: center; margin: 0 auto 20px; cursor: pointer; overflow: hidden; position: relative; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .photo-preview img { width: 100%; height: 100%; object-fit: cover; display: none; }
+        .photo-preview span { font-size: 10px; font-weight: bold; color: var(--primary-blue); text-align: center; padding: 0 10px; }
+        .btn-capture { position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%); width: auto !important; padding: 5px 15px !important; background: var(--primary-blue) !important; color: white !important; font-size: 10px !important; margin: 0 !important; border-radius: 20px !important; z-index: 10; }
+
+        button { width: 100%; padding: 15px; background-color: var(--primary-blue); color: white; border: none; border-radius: 15px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+
+        /* ESTILOS TICKET UNIFICADO */
+        .ticket-card {
+            background: #F8F9FF;
+            border-radius: 20px;
+            padding: 60px 20px 20px 20px;
+            border: 1px solid #E0E0E0;
+            margin-top: 60px;
+            text-align: left;
+            position: relative;
+        }
+        .visitor-photo-large {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            border: 4px solid white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            position: absolute;
+            top: -55px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #eee;
+            object-fit: cover;
+            z-index: 5;
+        }
+        .plate-badge { background: var(--plate-yellow); color: black; font-weight: 800; padding: 4px 12px; border-radius: 6px; border: 2px solid black; display: inline-block; font-size: 18px; font-family: monospace; }
+        .info-row { display: flex; justify-content: space-between; margin-bottom: 10px; border-bottom: 1px dashed #DDD; padding-bottom: 5px; }
+
+        .success-msg { display: none; text-align: center; }
+        .loading { display: none; margin-top: 10px; color: var(--primary-blue); }
+        #qrcode { background: white; padding: 10px; border-radius: 10px; display: inline-block; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <img src="logo pasaya.svg" alt="PasaYa" class="logo-img" width="200" height="60">
+
+    <div id="main-content">
+        <h2>Registro de Ingreso</h2>
+        <p id="instruction-text">Completa tus datos y tómate una foto para agilizar tu entrada.</p>
+
+        <form id="registroForm">
+            <label style="text-align: center;">FOTO DEL VISITANTE</label>
+            <div id="photo-area">
+                <div id="photo-preview" class="photo-preview">
+                    <span id="placeholder-text">TOCAR PARA ABRIR CÁMARA</span>
+                    <img id="captured-image" style="display:none">
+                </div>
+                <div id="camera-container">
+                    <video id="video" autoplay playsinline></video>
+                    <button type="button" id="snap" class="btn-capture">CAPTURAR</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>NOMBRE COMPLETO</label>
+                <input type="text" id="nombre" placeholder="Tu nombre" required>
+            </div>
+            <div class="form-group">
+                <label>NÚMERO DE CÉDULA</label>
+                <input type="number" id="cedula" placeholder="Sin puntos" required>
+            </div>
+            <div class="row" style="display: flex; gap: 10px;">
+                <div class="form-group" style="flex: 2;"><label>PLACA</label><input type="text" id="placa" style="text-transform: uppercase;"></div>
+                <div class="form-group" style="flex: 1;"><label>PERS.</label><input type="number" id="num_personas" value="1"></div>
+            </div>
+            <input type="hidden" id="celular" value="">
+            <input type="hidden" id="foto_base64" value="">
+            <button type="submit" id="btnSubmit">GENERAR TICKET DE ACCESO</button>
+        </form>
+    </div>
+
+    <div id="loading" class="loading">Procesando...</div>
+
+    <div id="success" class="success-msg">
+        <h2 style="color: var(--accent-green);">¡Registro Exitoso!</h2>
+
+        <div class="ticket-card">
+            <img id="fijo-foto" class="visitor-photo-large" src="">
+            <div class="info-row"><span style="font-size:11px; color:#888;">VISITANTE</span><span id="fijo-nombre" style="font-weight:600;">---</span></div>
+            <div class="info-row"><span style="font-size:11px; color:#888;">DOCUMENTO</span><span id="fijo-cedula" style="font-weight:600;">---</span></div>
+            <div class="info-row" style="border:none;"><span style="font-size:11px; color:#888;">VEHÍCULO</span>
+                <div id="fijo-placa" class="plate-badge">---</div>
+            </div>
+            <div style="margin-top:15px; border-top:2px solid #EEE; padding-top:10px;">
+                <span style="font-size:10px; color:var(--primary-blue); font-weight:700;">DESTINO:</span>
+                <div id="fijo-destino" style="font-weight:700; font-size:16px;">---</div>
+            </div>
+        </div>
+
+        <div id="waze-container" style="display: none; margin-top: 20px;">
+            <a id="btnWaze" href="#" target="_blank" style="text-decoration: none; display: flex; align-items: center; justify-content: center; background: #4285F4; color: white; padding: 12px; border-radius: 12px; font-weight: bold; gap: 10px; width: 100%; box-sizing: border-box;">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/a/aa/Google_Maps_icon_%282020%29.svg" width="20" alt="Maps">
+                Cómo llegar al destino
+            </a>
+        </div>
+
+        <p style="margin-top: 20px; font-size: 13px;">Muestra este código QR en portería:</p>
+        <div id="qrcode" style="margin: 5px 0;"></div>
+
+        <button id="btnDescargar" style="background: var(--accent-green); margin-top: 10px;">DESCARGAR TICKET QR</button>
+        <p style="font-size: 12px; color: #888; margin-top: 10px;">El vigilante escaneará este código para autorizar tu entrada.</p>
+    </div>
+</div>
+
+<canvas id="canvas" width="640" height="480" style="display:none;"></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const idTicket = urlParams.get('id_ticket');
+
+    function mostrarExito(cedula, nombre, placa, destino, lat, lng, direccion, foto) {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('main-content').style.display = 'none';
+        document.getElementById('success').style.display = 'block';
+
+        // Llenar Ticket Card
+        document.getElementById('fijo-nombre').innerText = (nombre || 'Invitado').toUpperCase();
+        document.getElementById('fijo-cedula').innerText = cedula || '---';
+        const placaFinal = (placa || 'A PIE').toUpperCase();
+        document.getElementById('fijo-placa').innerText = placaFinal;
+        document.getElementById('fijo-destino').innerText = destino || 'No especificado';
+
+        if (foto) {
+            const src = foto.startsWith('data:image') ? foto : 'data:image/jpeg;base64,' + foto;
+            document.getElementById('fijo-foto').src = src;
+        }
+
+        // Lógica de Maps
+        let mapsUrl = "";
+        if(lat && lng && lat !== 'null' && lat !== '') mapsUrl = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+        else if (direccion && direccion !== 'null' && direccion !== '') mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(direccion)}`;
+
+        if(mapsUrl) {
+            document.getElementById('btnWaze').href = mapsUrl;
+            document.getElementById('waze-container').style.display = 'block';
+        }
+
+        const qrcodeDiv = document.getElementById("qrcode");
+        qrcodeDiv.innerHTML = "";
+        new QRCode(qrcodeDiv, { text: cedula || placaFinal, width: 160, height: 160, colorDark : "#1A237E" });
+
+        document.getElementById('btnDescargar').onclick = () => {
+            const container = document.querySelector('.container');
+            html2canvas(container, {
+                backgroundColor: "#FFFFFF",
+                scale: 2,
+                useCORS: true,
+                onclone: (clonedDoc) => {
+                    clonedDoc.getElementById('btnDescargar').style.display = 'none';
+                    clonedDoc.getElementById('waze-container').style.display = 'none';
+                    clonedDoc.querySelector('.logo-img').style.display = 'none';
+                    const cont = clonedDoc.querySelector('.container');
+                    cont.style.boxShadow = 'none';
+                    cont.style.width = '400px';
+                }
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `Ticket_PasaYa_${placaFinal}.png`;
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+            });
+        };
+    }
+
+    window.onload = async () => {
+        if (!idTicket) return;
+        document.getElementById('loading').style.display = 'block';
+        document.getElementById('main-content').style.display = 'none';
+
+        try {
+            const res = await fetch(`${window.location.origin}/lotoexpress/api/ticket-status/${idTicket}?t=${Date.now()}`);
+            const result = await res.json();
+
+            if (result.success) {
+                const t = result.data;
+                if (t.en_unidad === 1 || t.estado_acceso === 'VALIDADO') {
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('main-content').innerHTML = `
+                        <div style="padding: 20px; text-align: center;">
+                            <div style="font-size: 80px; margin-bottom: 10px;">🚫</div>
+                            <h2 style="color: #c62828;">Ticket No Válido</h2>
+                            <p>Este ticket ya fue utilizado para un ingreso.</p>
+                            <div style="padding: 15px; background: #fff5f5; border-radius: 12px; color: #b71c1c; font-weight: bold;">Solicita un nuevo link al residente.</div>
+                        </div>`;
+                    document.getElementById('main-content').style.display = 'block';
+                    return;
+                }
+
+                if (t.esRegistroCompleto) {
+                    mostrarExito(t.visitante_cedula, t.visitante_nombre, t.placa_vehiculo, t.destino_casa_apto, t.latitud, t.longitud, t.direccion, t.foto_visitante);
+                } else {
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('main-content').style.display = 'block';
+                    if (t.visitante_nombre && t.visitante_nombre !== 'Visitante') document.getElementById('nombre').value = t.visitante_nombre;
+                    if (t.visitante_cedula && t.visitante_cedula !== '0') document.getElementById('cedula').value = t.visitante_cedula;
+                    if (t.placa_vehiculo) document.getElementById('placa').value = t.placa_vehiculo;
+                }
+            }
+        } catch (e) { console.error(e); }
+    };
+
+    const video = document.getElementById('video');
+    const photoPreview = document.getElementById('photo-preview');
+
+    photoPreview.onclick = async () => {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+            video.srcObject = stream;
+            document.getElementById('camera-container').style.display = 'block';
+            photoPreview.style.display = 'none';
+        } catch (err) { alert("Error cámara"); }
+    };
+
+    document.getElementById('snap').onclick = () => {
+        const canvas = document.getElementById('canvas');
+        canvas.getContext('2d').drawImage(video, 0, 0, 400, 300);
+        const data = canvas.toDataURL('image/jpeg', 0.5);
+        document.getElementById('foto_base64').value = data;
+        document.getElementById('captured-image').src = data;
+        document.getElementById('captured-image').style.display = 'block';
+        document.getElementById('placeholder-text').style.display = 'none';
+        photoPreview.style.display = 'flex';
+        document.getElementById('camera-container').style.display = 'none';
+        if (video.srcObject) video.srcObject.getTracks().forEach(t => t.stop());
+    };
+    document.getElementById('registroForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const foto = document.getElementById('foto_base64').value;
+    if(!foto) { alert("Tómate la foto"); return; }
+    
+    document.getElementById('btnSubmit').style.display = 'none';
+    document.getElementById('loading').style.display = 'block';
+
+    const payload = {
+        id_inquilino: idTicket,
+        visitante_nombre: document.getElementById('nombre').value,
+        visitante_cedula: document.getElementById('cedula').value,
+        visitante_placa: document.getElementById('placa').value,
+        foto_visitante: foto
+    };
+
+    try {
+        // CAMBIO AQUÍ: Usamos la ruta absoluta hacia tu API de Node.js
+        const res = await fetch(`/lotoexpress/api/tickets-registro`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        
+        const result = await res.json();
+        
+        if (result.success) {
+            mostrarExito(payload.visitante_cedula, payload.visitante_nombre, payload.visitante_placa, result.destino, result.latitud, result.longitud, result.direccion, foto);
+        } else {
+            alert("Error: " + (result.message || "No se pudo registrar"));
+            document.getElementById('btnSubmit').style.display = 'block';
+            document.getElementById('loading').style.display = 'none';
+        }
+    } catch (e) { 
+        console.error(e);
+        alert("Error de conexión con el servidor");
+        document.getElementById('btnSubmit').style.display = 'block';
+        document.getElementById('loading').style.display = 'none';
+    }
+};
+   
+</script>
+</body>
+</html>

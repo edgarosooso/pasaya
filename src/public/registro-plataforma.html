@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PasaYa - Registro e Ingreso</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        :root {
+            --primary-blue: #1A237E;
+            --primary-light: #303F9F;
+            --bright-blue: #2979FF;
+            --accent-green: #00C853;
+            --plate-yellow: #FFD600;
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --card-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            /* Curva Senior para efecto elástico 'Pop' */
+            --transition-pop: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            --transition-smooth: all 0.3s ease;
+        }
+
+        /* --- SECCIÓN FAVORITOS PREMIUM --- */
+        .fav-platforms-container { margin: 25px 0; text-align: left; }
+        .fav-list {
+            display: flex; gap: 18px; overflow-x: auto; padding: 15px 5px;
+            scrollbar-width: none; transition: var(--transition-smooth);
+        }
+        .fav-list::-webkit-scrollbar { display: none; }
+
+        /* Jerarquía visual: Opacidad en NO seleccionados */
+        .fav-list.has-selection .fav-item:not(.is-selected) {
+            opacity: 0.5;
+            filter: grayscale(0.4) blur(0.5px);
+        }
+
+        .fav-item {
+            display: flex; flex-direction: column; align-items: center;
+            cursor: pointer; min-width: 75px; transition: var(--transition-pop);
+            -webkit-tap-highlight-color: transparent;
+            position: relative;
+        }
+
+        .fav-avatar-wrapper {
+            position: relative; width: 72px; height: 72px; border-radius: 50%;
+            background: white; display: flex; justify-content: center; align-items: center;
+            transition: var(--transition-pop);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            border: 2px solid transparent;
+        }
+
+        /* Efecto Pop al seleccionar: 1.0 -> 1.15 -> 1.1 */
+        @keyframes pop-animation {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1.1); }
+        }
+
+        .fav-item.is-selected {
+            animation: pop-animation 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            z-index: 10;
+        }
+
+        .fav-item.is-selected .fav-avatar-wrapper {
+            background: var(--primary-blue);
+            box-shadow: 0 0 25px rgba(26, 35, 126, 0.5); /* Sombra dinámica azul */
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .check-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(26, 35, 126, 0.85);
+            opacity: 0; transform: scale(0.4);
+            transition: var(--transition-pop);
+            pointer-events: none; z-index: 2;
+        }
+        .check-overlay svg { width: 32px; height: 32px; fill: white; }
+
+        .fav-item.is-selected .check-overlay {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .fav-avatar {
+            width: 100%; height: 100%; object-fit: contain; padding: 15px;
+            transition: var(--transition-smooth);
+        }
+        .fav-item.is-selected .fav-avatar { opacity: 0; }
+
+        /* Texto Refinado */
+        .fav-label {
+            font-size: 11px; font-weight: 500; margin-top: 10px;
+            color: #777; transition: var(--transition-smooth);
+            text-align: center;
+        }
+        .fav-item.is-selected .fav-label {
+            color: var(--primary-blue);
+            font-weight: 700; /* Negrita en seleccionado */
+            transform: translateY(2px);
+        }
+
+        .ripple-effect {
+            position: absolute; top: 50%; left: 50%; width: 20px; height: 20px;
+            background: var(--primary-blue); border-radius: 50%;
+            transform: translate(-50%, -50%) scale(0); opacity: 0;
+            pointer-events: none; z-index: 1;
+        }
+        @keyframes ripple-animation {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 0.5; }
+            100% { transform: translate(-50%, -50%) scale(4); opacity: 0; }
+        }
+        .animate-ripple { animation: ripple-animation 0.6s ease-out; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-gradient);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            background: white;
+            width: 90%;
+            max-width: 450px;
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: var(--card-shadow);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header { margin-bottom: 25px; }
+        .logo-img { height: 80px; margin-bottom: 10px; }
+        #form-registro h2 { font-size: 22px; color: var(--primary-blue); margin-bottom: 8px; }
+        #form-registro p { font-size: 14px; color: #666; margin-bottom: 20px; }
+        .form-group { text-align: left; margin-bottom: 18px; }
+        label { display: block; font-size: 11px; font-weight: 600; color: var(--primary-blue); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+        input { width: 100%; padding: 12px 16px; border-radius: 12px; border: 2px solid #EEE; font-size: 15px; outline: none; transition: border-color 0.3s; box-sizing: border-box; }
+        input:focus { border-color: var(--primary-light); }
+
+        #photo-preview {
+            width: 140px; height: 140px; border-radius: 50%; border: 4px solid var(--primary-blue);
+            margin: 0 auto 15px; overflow: hidden; background: #f0f0f0; cursor: pointer;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            position: relative; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        #photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+        #photo-preview span { font-size: 10px; font-weight: 700; color: var(--primary-blue); text-align: center; padding: 0 10px; }
+        #camera-container { display: none; width: 100%; border-radius: 15px; overflow: hidden; background: #000; aspect-ratio: 4/3; margin-bottom: 15px; position: relative; }
+        #video { width: 100%; height: 100%; object-fit: cover; }
+        .btn-snap { position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%); padding: 8px 20px; background: white; color: var(--primary-blue); border-radius: 20px; border: none; font-weight: bold; cursor: pointer; }
+        button.main-btn { width: 100%; padding: 15px; background: var(--primary-blue); color: white; border: none; border-radius: 15px; font-size: 16px; font-weight: 600; cursor: pointer; }
+
+        .ticket-card { background: #F8F9FF; border-radius: 20px; padding: 60px 20px 20px 20px; border: 1px solid #E0E0E0; margin-top: 60px; text-align: left; position: relative; }
+        .visitor-photo-large { width: 110px; height: 110px; border-radius: 50%; border: 4px solid white; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15); position: absolute; top: -55px; left: 50%; transform: translateX(-50%); background: #eee; object-fit: cover; z-index: 5; }
+        .plate-badge { background: var(--plate-yellow); color: black; font-weight: 800; padding: 4px 12px; border-radius: 6px; border: 2px solid black; display: inline-block; font-size: 18px; font-family: monospace; }
+        .info-row { display: flex; justify-content: space-between; margin-bottom: 10px; border-bottom: 1px dashed #DDD; padding-bottom: 5px; }
+
+        .loading-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(255, 255, 255, 0.9); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 10; }
+        .spinner { width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid var(--primary-blue); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <div id="loading" class="loading-overlay" style="display:none;">
+        <div class="spinner"></div>
+        <p style="margin-top: 15px; font-weight: 600;">Procesando...</p>
+    </div>
+
+    <div class="header">
+        <img src="logo pasaya.svg" alt="PasaYa" class="logo-img">
+    </div>
+
+    <div id="form-registro" style="display:none;">
+        <h2>Registro de Visitante</h2>
+        <p>Complete sus datos para agilizar su ingreso.</p>
+        <form id="registroForm">
+            <div id="photo-preview">
+                <span id="placeholder-text">TOCAR PARA ABRIR CÁMARA</span>
+                <img id="captured-image" style="display:none">
+            </div>
+            <div id="camera-container">
+                <video id="video" autoplay playsinline></video>
+                <button type="button" id="snap" class="btn-snap">CAPTURAR FOTO</button>
+            </div>
+
+            <!-- SECCIÓN FAVORITOS -->
+            <div class="fav-platforms-container">
+                <label>Selecciona tu App de Transporte</label>
+                <div class="fav-list" id="favList">
+                    <div class="fav-item" data-name="Uber">
+                        <div class="fav-avatar-wrapper">
+                            <img src="https://cdn.icon-icons.com/icons2/2407/PNG/512/uber_icon_146079.png" class="fav-avatar">
+                            <div class="check-overlay"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+                        </div>
+                        <span class="fav-label">Uber</span>
+                    </div>
+                    <div class="fav-item" data-name="Rappi">
+                        <div class="fav-avatar-wrapper">
+                            <img src="https://vignette.wikia.nocookie.net/logopedia/images/4/4e/Rappi_2018.png" class="fav-avatar">
+                            <div class="check-overlay"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+                        </div>
+                        <span class="fav-label">Rappi</span>
+                    </div>
+                    <div class="fav-item" data-name="Didi">
+                        <div class="fav-avatar-wrapper">
+                            <img src="https://cdn.icon-icons.com/icons2/2407/PNG/512/didi_icon_146193.png" class="fav-avatar">
+                            <div class="check-overlay"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+                        </div>
+                        <span class="fav-label">Didi</span>
+                    </div>
+                    <div class="fav-item" data-name="Indriver">
+                        <div class="fav-avatar-wrapper">
+                            <img src="https://iconape.com/wp-content/png_logo_vector/indriver-logo.png" class="fav-avatar">
+                            <div class="check-overlay"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+                        </div>
+                        <span class="fav-label">Indriver</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Nombre Completo / App</label>
+                <input type="text" id="nombre" required>
+            </div>
+            <div class="form-group">
+                <label>Cédula (0 para App)</label>
+                <input type="number" id="cedula" value="0" required>
+            </div>
+            <div class="form-group">
+                <label>Placa Vehículo</label>
+                <input type="text" id="placa" style="text-transform: uppercase;">
+            </div>
+            <button type="submit" class="main-btn">GENERAR MI TICKET</button>
+        </form>
+    </div>
+
+    <div id="vista-ticket-fijo" style="display:none;">
+        <h2 style="color: var(--accent-green);">¡Ingreso Autorizado!</h2>
+        <div class="ticket-card">
+            <img id="fijo-foto" class="visitor-photo-large" src="">
+            <div class="info-row"><span style="font-size:11px; color:#888;">VISITANTE</span><span id="fijo-nombre" style="font-weight:600;">---</span></div>
+            <div class="info-row"><span style="font-size:11px; color:#888;">DOCUMENTO</span><span id="fijo-cedula" style="font-weight:600;">---</span></div>
+            <div class="info-row" style="border:none;"><span style="font-size:11px; color:#888;">VEHÍCULO</span>
+                <div id="fijo-placa" class="plate-badge">---</div>
+            </div>
+        </div>
+        <div id="qrcode" style="margin: 20px 0; display: inline-block; background: white; padding: 10px; border-radius: 10px;"></div>
+        <p style="font-size: 12px; color: #666;">Presente este QR en la portería.</p>
+    </div>
+</div>
+
+<canvas id="canvas" style="display:none;"></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const idTicket = urlParams.get('id_ticket');
+    let stream = null;
+
+    // --- LÓGICA DE FAVORITOS PREMIUM ---
+    $('.fav-item').on('click', function() {
+        const $this = $(this);
+        const platform = $this.data('name');
+        const $list = $('#favList');
+
+        // 1. Feedback Háptico (Vibración física 12ms)
+        if (navigator.vibrate) navigator.vibrate(12);
+
+        // 2. Gestionar estado seleccionado y jerarquía visual
+        if ($this.hasClass('is-selected')) {
+            $this.removeClass('is-selected');
+            $list.removeClass('has-selection');
+            $('#nombre').val('');
+        } else {
+            $('.fav-item').not($this).removeClass('is-selected');
+            $this.addClass('is-selected');
+            $list.addClass('has-selection');
+
+            // 3. Efecto Pop (Trigger de animación por clase o inline)
+            // Ya manejado por CSS transition pop
+
+            $('#nombre').val(platform);
+        }
+
+        // Si prefieres que el teclado no se abra al tocar favoritos
+        document.activeElement.blur();
+    });
+
+    // --- CONFIGURACIÓN DE RUTAS ---
+    // Usamos rutas relativas para evitar errores de CORS y puertos hardcodeados
+    // local  const API_REGISTRO = '../tickets-registro';
+    // const API_STATUS = `../test-ticket/${idTicket}`;
+// Estas NO llevan la palabra 'admin', llevan 'api'
+const API_REGISTRO = '/lotoexpress/api/completar-registro-visitante';
+const API_STATUS = `/lotoexpress/api/test-ticket/${idTicket}`;
+
+    // --- LÓGICA DE CÁMARA ---
+    $('#photo-preview').click(async () => {
+        $('#photo-preview').hide();
+        $('#camera-container').show();
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+            document.getElementById('video').srcObject = stream;
+        } catch (err) {
+            alert("No se pudo acceder a la cámara.");
+            $('#camera-container').hide();
+            $('#photo-preview').show();
+        }
+    });
+
+    $('#snap').click(() => {
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        canvas.width = 400;
+        canvas.height = 300;
+        canvas.getContext('2d').drawImage(video, 0, 0, 400, 300);
+
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.6);
+        $('#captured-image').attr('src', dataUrl).show();
+        $('#placeholder-text').hide();
+        $('#camera-container').hide();
+        $('#photo-preview').show();
+
+        if (stream) stream.getTracks().forEach(track => track.stop());
+    });
+
+    // --- INICIO ---
+    async function init() {
+        if (!idTicket) return;
+        $('#loading').show();
+        try {
+            const res = await fetch(`${API_STATUS}?t=${Date.now()}`);
+            const result = await res.json();
+
+            if (result.success) {
+                const ticket = result.full_data || result.data;
+                if (ticket.foto_visitante && ticket.foto_visitante.length > 50) {
+                    activarModoLectura(ticket);
+                } else {
+                    $('#nombre').val(ticket.visitante_nombre !== 'Visitante' ? ticket.visitante_nombre : '');
+                    $('#placa').val(ticket.visitante_placa || ticket.placa_vehiculo || '');
+                    $('#form-registro').fadeIn();
+                }
+            }
+        } catch (e) {
+            console.error("Error init:", e);
+        }
+        $('#loading').hide();
+    }
+
+    // --- GUARDAR ---
+    $('#registroForm').submit(async (e) => {
+        e.preventDefault();
+        const foto = $('#captured-image').attr('src');
+        if (!foto) return alert("Capture su foto.");
+
+        $('#loading').show();
+        const data = {
+            id_ticket: idTicket,
+            visitante_nombre: $('#nombre').val(),
+            visitante_cedula: $('#cedula').val(),
+            visitante_placa: $('#placa').val().toUpperCase(),
+            tipo_visitante: 'PLATAFORMA',
+            foto_visitante: foto
+        };
+
+        try {
+            const res = await fetch(API_REGISTRO, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const result = await res.json();
+            if (result.success) location.reload();
+            else alert("Error: " + (result.message || 'No se pudo guardar'));
+        } catch (e) {
+            alert("Error de conexión con el servidor.");
+        }
+        $('#loading').hide();
+    });
+
+    function activarModoLectura(t) {
+        $('#form-registro').hide();
+        $('#vista-ticket-fijo').fadeIn();
+        $('#fijo-nombre').text(t.visitante_nombre);
+        $('#fijo-cedula').text(t.visitante_cedula === '0' ? 'ACCESO APP' : t.visitante_cedula);
+        $('#fijo-placa').text(t.visitante_placa || t.placa_vehiculo || 'S.P.');
+
+        if (t.foto_visitante) {
+            const src = t.foto_visitante.startsWith('data') ? t.foto_visitante : 'data:image/jpeg;base64,' + t.foto_visitante;
+            $('#fijo-foto').attr('src', src);
+        }
+
+        $('#qrcode').empty();
+        new QRCode(document.getElementById("qrcode"), {
+            text: (t.visitante_placa || t.placa_vehiculo || 'ACCESO').toUpperCase(),
+            width: 150, height: 150
+        });
+    }
+
+    $(document).ready(init);
+</script>
+</body>
+</html>

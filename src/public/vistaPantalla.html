@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PasaYa UI Concept</title>
+    <style>
+        :root {
+            --primary: #1A237E;
+            --success: #00C853;
+            --bg: #F0F4F8;
+            --text-main: #2D3436;
+            --text-light: #636E72;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .ticket-card {
+            background: white;
+            width: 380px;
+            border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            overflow: hidden;
+            text-align: center;
+            position: relative;
+        }
+
+        /* Barra de estado superior */
+        .status-bar {
+            background-color: var(--success);
+            color: white;
+            padding: 8px;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .header { padding: 20px 20px 10px; }
+        .logo-placeholder { font-weight: bold; color: var(--primary); font-size: 22px; margin-bottom: 10px; }
+
+        /* Foto con borde de estado */
+        .profile-container {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 15px;
+        }
+        .profile-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #dfe6e9;
+            border: 4px solid var(--success);
+            object-fit: cover;
+        }
+
+        .auth-text { color: var(--success); font-weight: bold; margin-bottom: 20px; font-size: 18px; }
+
+        /* Contenedor de Información */
+        .info-grid {
+            background: #F8F9FA;
+            margin: 0 20px;
+            padding: 20px;
+            border-radius: 16px;
+            text-align: left;
+            border: 1px solid #EDF2F7;
+        }
+
+        .info-item { margin-bottom: 12px; border-bottom: 1px dashed #DCDDE1; padding-bottom: 8px; }
+        .info-item:last-child { border: none; margin-bottom: 0; }
+        
+        .label { font-size: 11px; color: var(--text-light); text-transform: uppercase; font-weight: 700; }
+        .value { font-size: 16px; color: var(--primary); font-weight: 600; display: block; }
+        .value.highlight { font-size: 20px; color: #D63031; } /* Para resaltar el destino */
+
+        /* Botón Waze */
+        .btn-waze {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #33CCFF;
+            color: white;
+            margin: 15px 20px;
+            padding: 12px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+            gap: 8px;
+        }
+
+        .qr-section { padding: 20px; background: white; }
+        .qr-placeholder {
+            width: 150px;
+            height: 150px;
+            background: #2D3436;
+            margin: 0 auto 10px;
+            border-radius: 10px;
+        }
+
+        .footer-note { font-size: 11px; color: var(--text-light); padding-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="ticket-card">
+    <div class="status-bar">ACCESO VIGENTE</div>
+    
+    <div class="header">
+        <div class="logo-placeholder">PasaYa</div>
+        <div class="profile-container">
+            <div class="profile-img"></div> <!-- Aquí iría la foto capturada -->
+        </div>
+        <div class="auth-text">¡Ingreso Autorizado!</div>
+    </div>
+
+    <div class="info-grid">
+        <div class="info-item">
+            <span class="label">Visitante</span>
+            <span class="value">Edgar Osorio</span>
+        </div>
+        <div class="info-item">
+            <span class="label">Vehículo</span>
+            <span class="value">Particular - ABC-123</span>
+        </div>
+        <div class="info-item">
+            <span class="label">Destino</span>
+            <span class="value highlight">VIVENZA - T1 - 1105</span>
+        </div>
+    </div>
+
+    <a href="#" class="btn-waze">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/6/66/Waze_icon.png" width="20" alt="">
+        Navegar al Bloque
+    </a>
+
+    <div class="qr-section">
+        <div class="qr-placeholder"></div>
+        <p style="font-size: 12px; color: var(--text-light);">Presente este código en portería</p>
+    </div>
+
+    <div class="footer-note">
+        Ticket generado: 01/05/2026 14:30
+    </div>
+</div>
+
+</body>
+</html>

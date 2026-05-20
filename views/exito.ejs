@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Registro Exitoso! - PasaYa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .bg-brand {
+            background-color: #1A237E;
+        }
+
+        .text-brand {
+            color: #1A237E;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-4xl w-full bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row">
+
+        <div class="flex-1 p-8 md:p-12">
+            <div class="flex items-center space-x-3 mb-8">
+                <div class="bg-green-100 p-3 rounded-full">
+                    <i class="fas fa-check text-green-600 text-2xl"></i>
+                </div>
+                <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">¡Registro Exitoso!</h1>
+            </div>
+
+            <p class="text-lg text-slate-600 mb-8">
+                Tu solicitud para el <span class="font-bold text-brand">Bloque <%= bloque %></span>
+                y <span class="font-bold text-brand">Apartamento <%= apto %></span>
+                ha sido recibida correctamente.
+            </p>
+
+            <div class="bg-slate-50 rounded-2xl p-6 mb-8 border border-slate-100">
+                <h3 class="font-bold text-slate-800 mb-4 flex items-center">
+                    <i class="fas fa-list-ol mr-2 text-brand"></i> Pasos a seguir:
+                </h3>
+                <ul class="space-y-4">
+                    <li class="flex items-start space-x-3">
+                        <span class="bg-brand text-white text-xs font-bold px-2 py-1 rounded-full mt-1">1</span>
+                        <p class="text-sm text-slate-600 text-pretty">Espera la aprobación de la administración de tu
+                            conjunto residencial.</p>
+                    </li>
+                    <li class="flex items-start space-x-3">
+                        <span class="bg-brand text-white text-xs font-bold px-2 py-1 rounded-full mt-1">2</span>
+                        <p class="text-sm text-slate-600">Descarga la App oficial para gestionar tus visitas y generar
+                            códigos QR.</p>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="space-y-4">
+                <a href="https://dokasoft.com/lotoexpress/api/download/pasaya-apk"
+                download="PasaYa.apk"
+                rel="noopener"
+                class="w-full bg-brand text-white py-4 rounded-xl font-bold text-center flex items-center justify-center space-x-3 shadow-lg hover:brightness-110 transition-all">
+                 <i class="fab fa-android text-xl"></i>
+                 <span>DESCARGAR APK (ANDROID)</span>
+             </a>
+                <div class="grid grid-cols-2 gap-4">
+                    <div
+                        class="bg-black text-white p-2 rounded-lg flex items-center justify-center space-x-2 opacity-50 cursor-not-allowed">
+                        <i class="fab fa-google-play text-xl"></i>
+                        <span class="text-[10px] leading-tight">PRÓXIMAMENTE EN<br><span
+                                class="text-xs font-bold">Google Play</span></span>
+                    </div>
+                    <div
+                        class="bg-black text-white p-2 rounded-lg flex items-center justify-center space-x-2 opacity-50 cursor-not-allowed">
+                        <i class="fab fa-apple text-xl"></i>
+                        <span class="text-[10px] leading-tight">PRÓXIMAMENTE EN<br><span class="text-xs font-bold">App
+                                Store</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- <div class="mt-10 text-center">
+                <a href="/admin" class="text-sm font-bold text-brand hover:underline flex items-center justify-center">
+                    <i class="fas fa-arrow-left mr-2"></i> Regresar al Inicio
+                </a>
+            </div> -->
+        </div>
+
+        <div class="hidden md:flex md:w-80 bg-brand items-center justify-center p-12 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-blue-500 opacity-20 rounded-full -mr-16 -mt-16"></div>
+
+            <div
+                class="relative w-full aspect-[9/19] bg-slate-900 rounded-[3rem] border-[6px] border-slate-800 shadow-2xl flex flex-col overflow-hidden">
+                <div class="h-6 w-1/3 bg-slate-800 mx-auto mt-2 rounded-full"></div>
+                <div class="flex-1 p-4 flex flex-col items-center justify-center">
+                    <div class="w-12 h-12 bg-white rounded-xl mb-4 flex items-center justify-center shadow-lg">
+                        <i class="fas fa-key text-brand text-xl"></i>
+                    </div>
+                    <div class="w-full h-32 bg-white rounded-lg mb-4 flex items-center justify-center p-2">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=PasaYa_Demo"
+                            alt="QR Demo" class="opacity-80">
+                    </div>
+                    <div class="space-y-2 w-full">
+                        <div class="h-2 w-3/4 bg-white/20 rounded mx-auto"></div>
+                        <div class="h-2 w-1/2 bg-white/20 rounded mx-auto"></div>
+                    </div>
+                </div>
+                <div class="h-12 w-full bg-white/10 mt-auto"></div>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

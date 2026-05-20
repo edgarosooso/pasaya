@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PasaYa - Login Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #1A237E; }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+    <div class="bg-white p-8 rounded-3xl shadow-2xl w-full max-w-md">
+        <div class="text-center mb-8">
+            <img src="logo%20pasaya.svg" alt="Logo" class="h-16 mx-auto mb-4" onerror="this.src='https://ui-avatars.com/api/?name=P&background=1A237E&color=fff'">
+            <h1 class="text-2xl font-bold text-slate-800">Panel Administrativo</h1>
+            <p class="text-slate-500 font-medium">Control de Acceso PasaYa</p>
+        </div>
+
+        <form id="loginForm" class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Usuario</label>
+                <input type="text" id="username" required class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Contraseña</label>
+                <input type="password" id="password" required class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition">
+            </div>
+            <button type="submit" class="w-full bg-indigo-600 text-white py-3 rounded-xl font-bold hover:bg-indigo-700 transition shadow-lg shadow-indigo-200">
+                ENTRAR AL PANEL
+            </button>
+        </form>
+        <div id="errorMessage" class="hidden mt-4 text-red-500 text-sm text-center font-bold"></div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+            const errorDiv = document.getElementById('errorMessage');
+
+            try {
+                // Usamos '../api/' para que el Proxy de IIS lo redirija al puerto 3002
+                const response = await fetch('../api/pasaya-login-auth', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: user, password: pass })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Error en el servidor: ' + response.status);
+                }
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // SEGURIDAD: Limpiar datos de sesiones anteriores
+                    localStorage.clear();
+
+                    // NORMALIZAR DATOS: Asegurar que el rol sea 'admin' para evitar bloqueos del Dashboard
+                    const userData = result.user;
+                    if (!userData.rol) userData.rol = 'admin';
+
+                    // GUARDAR TOKEN Y DATOS DE SESIÓN
+                    localStorage.setItem('pasaya_token', result.token);
+                    localStorage.setItem('pasaya_user', JSON.stringify(userData));
+                    localStorage.setItem('id_urbanizacion', userData.id_urbanizacion || '0');
+                    localStorage.setItem('rol', userData.rol);
+
+                    // DATOS DE LA URBANIZACIÓN (Si existen)
+                    if (userData.nombre_urb) localStorage.setItem('nombre_urbanizacion', userData.nombre_urb);
+                    if (userData.direccion_urb) localStorage.setItem('pasaya_direccion', userData.direccion_urb);
+
+                    window.location.href = 'admin_dashboard.html';
+                } else {
+                    errorDiv.textContent = result.message || "Credenciales incorrectas";
+                    errorDiv.classList.remove('hidden');
+                }
+            } catch (error) {
+                errorDiv.textContent = "Error de conexión con el servidor";
+                errorDiv.classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
